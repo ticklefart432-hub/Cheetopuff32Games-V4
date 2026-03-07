@@ -9,6 +9,7 @@
         :root {
             --primary: #00ffa3;
             --secondary: #00d4ff;
+            --accent: #ff00c1; /* New Random Button color */
             --bg: #02080a;
             --surface: rgba(255, 255, 255, 0.05);
             --text: #ffffff;
@@ -19,157 +20,148 @@
         * { box-sizing: border-box; scroll-behavior: smooth; }
 
         body {
-            background-color: var(--bg);
-            color: var(--text);
-            font-family: 'Outfit', sans-serif;
-            margin: 0;
-            overflow-x: hidden;
+            background-color: var(--bg); color: var(--text);
+            font-family: 'Outfit', sans-serif; margin: 0; overflow-x: hidden;
             background-image: 
                 radial-gradient(circle at 50% -20%, rgba(0, 255, 163, 0.15), transparent 50%),
                 linear-gradient(rgba(255,255,255,0.01) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(255,255,255,0.01) 1px, transparent 1px);
             background-size: 100% 100%, 40px 40px, 40px 40px;
-            background-attachment: fixed;
+            background-attachment: fixed; padding-left: 60px;
         }
 
-        /* --- ANIMATIONS --- */
-        @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.9) translateY(20px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
+        /* --- SIDEBAR --- */
+        .sidebar {
+            position: fixed; left: 0; top: 0; height: 100vh; width: 55px;
+            background: rgba(2, 8, 10, 0.8); backdrop-filter: blur(15px);
+            border-right: 1px solid rgba(255,255,255,0.05);
+            display: flex; flex-direction: column; align-items: center;
+            padding: 80px 0 20px; z-index: 1000; overflow-y: auto; scrollbar-width: none;
         }
-        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .sidebar::-webkit-scrollbar { display: none; }
+        .letter-btn {
+            color: var(--text-dim); font-weight: 800; font-size: 0.8rem;
+            padding: 10px 0; cursor: pointer; transition: 0.2s; width: 100%;
+            text-align: center; border: none; background: none; outline: none;
+        }
+        .letter-btn:hover, .letter-btn.active { color: var(--primary); text-shadow: var(--glow); transform: scale(1.2); }
 
         /* --- NAVIGATION --- */
         nav {
             display: flex; align-items: center; justify-content: space-between;
             padding: 15px 5%; background: rgba(2, 8, 10, 0.9);
             backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05);
-            position: sticky; top: 0; z-index: 100;
+            position: sticky; top: 0; z-index: 100; margin-left: -60px; padding-left: calc(5% + 60px);
         }
-        .nav-left { display: flex; align-items: center; gap: 20px; }
+        .nav-right { display: flex; align-items: center; gap: 15px; }
         .logo { font-weight: 900; font-size: 1.4rem; letter-spacing: -1px; }
-        .logo span { color: var(--primary); animation: float 3s ease-in-out infinite; display: inline-block; }
+        .logo span { color: var(--primary); }
 
-        .nav-sublink {
-            font-size: 0.85rem; font-weight: 600; color: var(--secondary);
-            text-decoration: none; padding: 6px 12px; border-radius: 8px;
-            background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.2);
-            transition: 0.3s; cursor: pointer;
+        /* RANDOM BUTTON */
+        .random-btn {
+            background: linear-gradient(135deg, #ff00c1, #9600ff);
+            color: white; border: none; padding: 8px 16px; border-radius: 12px;
+            font-weight: 900; font-size: 0.75rem; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 0 15px rgba(255, 0, 193, 0.3); letter-spacing: 1px;
+            display: flex; align-items: center; gap: 8px;
         }
-        .nav-sublink:hover { background: var(--secondary); color: #000; box-shadow: 0 0 15px rgba(0, 212, 255, 0.4); transform: translateY(-2px); }
+        .random-btn:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(255, 0, 193, 0.5); }
 
         /* --- HERO --- */
-        .hero { padding: 60px 5% 20px; text-align: center; }
-        .search-wrap { position: relative; max-width: 550px; margin: 30px auto; }
+        .hero { padding: 50px 5% 20px; text-align: center; }
         #search {
-            width: 100%; padding: 16px 28px; border-radius: 20px;
+            width: 100%; max-width: 550px; padding: 16px 28px; border-radius: 20px;
             border: 2px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.08);
-            color: white; font-size: 1.1rem; outline: none; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: white; font-size: 1.1rem; outline: none; transition: 0.4s;
         }
         #search:focus { border-color: var(--primary); transform: scale(1.02); box-shadow: var(--glow); }
 
-        /* --- RECENTLY PLAYED (TOP ROW) --- */
-        #recentSection { display: none; } /* Hidden until first game is played */
-        .featured-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 25px; padding: 0 5% 50px;
-        }
+        /* --- RECENTLY PLAYED --- */
+        #recentSection { display: none; margin-bottom: 40px; padding: 0 5%; }
+        .recent-label { font-weight: 900; color: var(--text-dim); font-size: 0.7rem; letter-spacing: 2px; margin-bottom: 15px; }
+        .featured-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
         .feat-card {
-            height: 180px; border-radius: 24px; position: relative; overflow: hidden;
-            cursor: pointer; border: 1px solid rgba(255,255,255,0.1); background: #000;
-            display: flex; align-items: center; justify-content: center;
-            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            animation: popIn 0.6s ease-out forwards;
+            height: 100px; border-radius: 20px; position: relative; overflow: hidden;
+            cursor: pointer; border: 1px solid rgba(255,255,255,0.1); background: #080c10;
+            display: flex; align-items: center; padding: 0 20px; transition: 0.4s;
         }
-        .feat-bg { position: absolute; width: 150%; height: 150%; filter: blur(40px); opacity: 0.3; object-fit: cover; transition: 0.8s; }
-        .feat-card:hover .feat-bg { opacity: 0.6; transform: scale(1.2) rotate(5deg); }
-        .feat-icon { position: relative; width: 64px; height: 64px; object-fit: contain; z-index: 2; transition: 0.5s; }
-        .feat-card:hover .feat-icon { transform: scale(1.15); filter: drop-shadow(0 0 15px var(--primary)); }
-        .feat-info { position: absolute; bottom: 20px; left: 25px; z-index: 3; }
-        .feat-info h3 { margin: 0; font-weight: 900; text-transform: capitalize; }
-        .tag { font-size: 0.6rem; font-weight: 800; color: var(--primary); letter-spacing: 2px; margin-bottom: 5px; }
+        .feat-card:hover { transform: translateY(-5px); border-color: var(--primary); box-shadow: var(--glow); }
+        .feat-bg { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(30px); opacity: 0.15; object-fit: cover; z-index: 0; }
+        .feat-icon { position: relative; width: 48px; height: 48px; z-index: 2; border-radius: 12px; background: #000; padding: 4px; flex-shrink: 0; }
+        .feat-info { position: relative; z-index: 2; margin-left: 15px; overflow: hidden; }
+        .feat-info p:first-child { font-size: 0.55rem; color: var(--primary); font-weight: 800; margin: 0 0 2px; letter-spacing: 1px; }
+        .feat-info h3 { margin: 0; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        /* --- ALL GAMES GRID --- */
-        .section-label { padding: 0 5%; margin: 30px 0 20px; font-weight: 900; font-size: 0.9rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 3px; }
-        #gameGrid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-            gap: 18px; padding: 0 5% 60px;
-        }
+        /* --- MAIN GRID --- */
+        #gameGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px; padding: 0 5% 60px; }
         .game-card {
-            background: var(--surface); border-radius: 16px; padding: 25px 15px;
+            background: var(--surface); border-radius: 20px; padding: 15px 10px;
             text-align: center; cursor: pointer; border: 1px solid rgba(255,255,255,0.03);
-            display: flex; align-items: center; justify-content: center; min-height: 100px;
-            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            animation: popIn 0.5s ease-out forwards;
+            display: flex; flex-direction: column; align-items: center; 
+            height: 140px; justify-content: center; gap: 8px; transition: 0.4s; overflow: hidden;
         }
-        .game-card:hover { 
-            transform: translateY(-10px) rotate(1deg); border-color: var(--primary); 
-            background: rgba(0, 255, 163, 0.15); box-shadow: var(--glow);
-        }
-        .game-card p { margin: 0; font-weight: 700; text-transform: capitalize; color: var(--text-dim); width: 100%; word-wrap: break-word; }
+        .game-card:hover { transform: translateY(-8px); border-color: var(--primary); background: rgba(0, 255, 163, 0.1); box-shadow: var(--glow); }
+        .game-icon-small { width: 44px; height: 44px; border-radius: 10px; background: #000; padding: 3px; object-fit: contain; flex-shrink: 0; }
+        .game-title-wrap { width: 100%; height: 40px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .game-card p { margin: 0; font-weight: 700; color: var(--text-dim); text-transform: capitalize; line-height: 1.1; word-break: break-word; }
         .game-card:hover p { color: #fff; }
 
-        /* --- PLAYER OVERLAY --- */
-        #gameOverlay { position: fixed; inset: 0; background: #000; z-index: 2000; display: none; animation: slideUp 0.4s ease-out; }
-        iframe { width: 100%; height: 100%; border: none; }
-        .back-btn-mini {
-            position: absolute; top: 12px; left: 12px; width: 32px; height: 32px;
-            background: var(--primary); border: none; border-radius: 50%;
-            cursor: pointer; z-index: 2100; display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 15px var(--primary); opacity: 0.8;
-        }
-
-        /* --- BACK TO TOP --- */
+        /* --- UI ELEMENTS --- */
         #backToTop {
             position: fixed; bottom: 30px; right: 30px; width: 50px; height: 50px;
             background: var(--primary); border: none; border-radius: 50%;
             cursor: pointer; z-index: 99; display: none; align-items: center; justify-content: center;
+            box-shadow: var(--glow); transition: 0.3s;
         }
+        #gameOverlay { position: fixed; inset: 0; background: #000; z-index: 2000; display: none; }
+        iframe { width: 100%; height: 100%; border: none; }
+        .back-btn-mini { position: absolute; top: 15px; left: 15px; width: 35px; height: 35px; background: var(--primary); border: none; border-radius: 50%; cursor: pointer; z-index: 2100; display: flex; align-items: center; justify-content: center; }
+
+        @media (max-width: 600px) { body { padding-left: 0; } .sidebar { display: none; } nav { margin-left: 0; padding-left: 5%; } }
     </style>
 </head>
 <body>
 
+<aside class="sidebar" id="sidebar">
+    <button class="letter-btn active" onclick="filterByLetter('ALL', this)">ALL</button>
+    <button class="letter-btn" onclick="filterByLetter('0', this)">#</button>
+</aside>
+
+<button id="backToTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z" fill="#000"/></svg>
+</button>
+
 <div id="gameOverlay">
     <button class="back-btn-mini" onclick="closeGame()">
-        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z" fill="#000"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z" fill="#000"/></svg>
     </button>
     <iframe id="gameIframe" src=""></iframe>
 </div>
 
-<button id="backToTop" onclick="window.scrollTo(0,0)">
-    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z" fill="#000"/></svg>
-</button>
-
 <nav>
-    <div class="nav-left">
-        <div class="logo">CHEETOPUFF32<span>V4</span></div>
-        <div class="nav-sublink" onclick="openGame('https://real-brett-cheetopuff32games-4b2128d7.koyeb.app/', 'Browser')">Unblocked Browser</div>
+    <div class="logo">CHEETOPUFF32<span>V4</span></div>
+    <div class="nav-right">
+        <button class="random-btn" onclick="openRandomGame()">🎲 RANDOM</button>
+        <div id="gameCounter" style="color: var(--primary); font-weight: 800; font-size: 0.7rem;">READY</div>
     </div>
-    <div id="gameCounter" style="font-size: 0.7rem; color: var(--primary); font-weight: 800;">READY</div>
 </nav>
 
 <div class="hero">
-    <h1>Browse Games</h1>
-    <div class="search-wrap">
-        <input type="text" id="search" placeholder="Search 2,000+ titles..." onkeyup="handleSearch()">
-    </div>
+    <h1>Game Library</h1>
+    <input type="text" id="search" placeholder="Search titles..." onkeyup="handleSearch()">
 </div>
 
 <div id="recentSection">
-    <div class="section-label">Recently Played</div>
+    <div class="recent-label">RECENTLY PLAYED</div>
     <div class="featured-grid" id="recentGrid"></div>
 </div>
 
-<div class="section-label">All Games</div>
-<main id="gameGrid"></main>
-
-<div id="loadTrigger" style="text-align:center; padding:50px; opacity:0.3; font-size:0.8rem;">INDEXING SYSTEMS...</div>
+<div id="gameGrid"></div>
+<div id="loadTrigger" style="text-align:center; padding:40px; opacity:0.2; font-size: 0.8rem;">LOADING SYSTEM...</div>
 
 <script>
-    // --- DATABASE ---
     const games = [
-        /* PASTE YOUR 2,000+ LIST FROM POWERSHELL HERE */
+        /* YOUR FULL LIST HERE */
         { name: "10min", path: "html games/10min.html" },
 { name: "430", path: "html games/430.html" },
 { name: "471", path: "html games/471.html" },
@@ -2188,20 +2180,18 @@
 
     ];
 
-    let filteredGames = [...games]; 
+    let filteredGames = [...games];
     let currentIndex = 0;
-    const batchSize = 48;
+    const batchSize = 36;
 
-    function formatTitle(name) {
-        return name.replace(/\.html$/i, '').replace(/^cl/i, '');
-    }
+    function formatTitle(name) { return name.replace(/\.html$/i, '').replace(/^cl/i, ''); }
 
-    function getDynamicFontSize(title, isFeatured = false) {
+    function getDynamicFontSize(title) {
         const len = title.length;
-        if (isFeatured) return len > 25 ? "1.1rem" : "1.4rem";
-        if (len > 30) return "0.6rem";
-        if (len > 20) return "0.75rem";
-        return "0.9rem";
+        if (len > 35) return "0.55rem";
+        if (len > 25) return "0.65rem";
+        if (len > 18) return "0.75rem";
+        return "0.85rem";
     }
 
     function getS2Icon(name) {
@@ -2209,39 +2199,45 @@
         return `https://www.google.com/s2/favicons?sz=128&domain=${clean}.com`;
     }
 
-    // --- RECENTLY PLAYED LOGIC ---
-    function saveToHistory(name, path) {
-        if (name === "Browser") return; // Don't save browser to game history
-        let history = JSON.parse(localStorage.getItem('cheeto_v4_history') || "[]");
-        // Remove if exists to move to front
-        history = history.filter(item => item.path !== path);
-        history.unshift({ name, path });
-        // Keep only top 3
-        localStorage.setItem('cheeto_v4_history', JSON.stringify(history.slice(0, 3)));
-        renderRecentlyPlayed();
+    // Initialize Sidebar
+    const sidebar = document.getElementById('sidebar');
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(l => {
+        const b = document.createElement('button');
+        b.className = 'letter-btn'; b.innerText = l;
+        b.onclick = () => filterByLetter(l, b);
+        sidebar.appendChild(b);
+    });
+
+    function filterByLetter(l, el) {
+        document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        filteredGames = (l === 'ALL') ? [...games] : games.filter(g => formatTitle(g.name).toUpperCase().startsWith(l));
+        if (l === '0') filteredGames = games.filter(g => /^[0-9]/.test(formatTitle(g.name)));
+        
+        currentIndex = 0;
+        document.getElementById('gameGrid').innerHTML = "";
+        document.getElementById('recentSection').style.display = (l === 'ALL') ? 'block' : 'none';
+        window.scrollTo({top: 0, behavior: 'smooth'});
+        loadMore();
     }
 
     function renderRecentlyPlayed() {
         const history = JSON.parse(localStorage.getItem('cheeto_v4_history') || "[]");
-        const recentSection = document.getElementById('recentSection');
-        const recentGrid = document.getElementById('recentGrid');
+        const section = document.getElementById('recentSection');
+        const grid = document.getElementById('recentGrid');
         
-        if (history.length === 0) {
-            recentSection.style.display = 'none';
-            return;
-        }
+        if (history.length === 0) { section.style.display = 'none'; return; }
+        section.style.display = 'block';
 
-        recentSection.style.display = 'block';
-        recentGrid.innerHTML = history.map((g, index) => {
-            const iconUrl = getS2Icon(g.name);
+        grid.innerHTML = history.map(g => {
             const title = formatTitle(g.name);
             return `
-            <div class="feat-card" onclick="openGame('${g.path}', '${g.name}')" style="animation-delay: ${index * 0.1}s">
-                <img class="feat-bg" src="${iconUrl}">
-                <img class="feat-icon" src="${iconUrl}">
+            <div class="feat-card" onclick="openGame('${g.path}', '${g.name}')">
+                <img class="feat-bg" src="${getS2Icon(g.name)}">
+                <img class="feat-icon" src="${getS2Icon(g.name)}" onerror="this.src='https://www.google.com/s2/favicons?sz=64&domain=games.com'">
                 <div class="feat-info">
-                    <div class="tag">RESUME PLAY</div>
-                    <h3 style="font-size: ${getDynamicFontSize(title, true)}">${title}</h3>
+                    <p>RESUME SESSION</p>
+                    <h3 style="font-size: ${getDynamicFontSize(title)}">${title}</h3>
                 </div>
             </div>`;
         }).join('');
@@ -2249,19 +2245,20 @@
 
     function loadMore() {
         const grid = document.getElementById('gameGrid');
-        const nextBatch = filteredGames.slice(currentIndex, currentIndex + batchSize);
-        if (nextBatch.length === 0) return;
+        const next = filteredGames.slice(currentIndex, currentIndex + batchSize);
+        if (next.length === 0) return;
 
-        const html = nextBatch.map((game, index) => {
-            const title = formatTitle(game.name);
-            const delay = index < 12 ? (index * 0.05) : 0;
+        grid.insertAdjacentHTML('beforeend', next.map(g => {
+            const title = formatTitle(g.name);
             return `
-            <div class="game-card" onclick="openGame('${game.path}', '${game.name}')" style="animation-delay: ${delay}s">
-                <p style="font-size: ${getDynamicFontSize(title, false)}">${title}</p>
+            <div class="game-card" onclick="openGame('${g.path}', '${g.name}')">
+                <img class="game-icon-small" src="${getS2Icon(g.name)}" onerror="this.src='https://www.google.com/s2/favicons?sz=64&domain=games.com'">
+                <div class="game-title-wrap">
+                    <p style="font-size: ${getDynamicFontSize(title)}">${title}</p>
+                </div>
             </div>`;
-        }).join('');
-
-        grid.insertAdjacentHTML('beforeend', html);
+        }).join(''));
+        
         currentIndex += batchSize;
         document.getElementById('gameCounter').innerText = `${games.length} TITLES ONLINE`;
     }
@@ -2269,36 +2266,43 @@
     function handleSearch() {
         const q = document.getElementById('search').value.toLowerCase();
         filteredGames = games.filter(g => formatTitle(g.name).toLowerCase().includes(q));
+        document.getElementById('recentSection').style.display = q ? 'none' : 'block';
         currentIndex = 0;
         document.getElementById('gameGrid').innerHTML = "";
-        document.getElementById('recentSection').style.display = q ? 'none' : 'block';
         loadMore();
+    }
+
+    function openRandomGame() {
+        const randomIndex = Math.floor(Math.random() * games.length);
+        const game = games[randomIndex];
+        openGame(game.path, game.name);
     }
 
     function openGame(path, name) {
         document.getElementById('gameIframe').src = path;
         document.getElementById('gameOverlay').style.display = 'block';
         document.body.style.overflow = 'hidden';
-        saveToHistory(name, path);
+        
+        let history = JSON.parse(localStorage.getItem('cheeto_v4_history') || "[]");
+        history = history.filter(h => h.path !== path);
+        history.unshift({ name, path });
+        localStorage.setItem('cheeto_v4_history', JSON.stringify(history.slice(0, 4)));
+        renderRecentlyPlayed();
     }
 
-    function closeGame() {
-        document.getElementById('gameOverlay').style.display = 'none';
-        document.getElementById('gameIframe').src = "";
-        document.body.style.overflow = 'auto';
+    function closeGame() { 
+        document.getElementById('gameOverlay').style.display = 'none'; 
+        document.getElementById('gameIframe').src = ""; 
+        document.body.style.overflow = 'auto'; 
     }
 
-    window.onscroll = function() {
+    window.onscroll = () => { 
         const btt = document.getElementById('backToTop');
         if (window.scrollY > 600) { btt.style.display = "flex"; } else { btt.style.display = "none"; }
-        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 800) loadMore();
+        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 1000) loadMore(); 
     };
 
-    window.onload = () => {
-        renderRecentlyPlayed();
-        loadMore();
-    };
+    window.onload = () => { renderRecentlyPlayed(); loadMore(); };
 </script>
-
 </body>
 </html>
